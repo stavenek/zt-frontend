@@ -92,6 +92,21 @@
         color: #c9d4ff;
         overflow-x: auto;
       }
+      .icon-btn {
+        background: var(--panel-2);
+        color: var(--muted);
+        border: 1px solid #2a3553;
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 0;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .icon-btn:hover { color: var(--text); border-color: #3a4a78; }
       .composer {
         padding: 10px 12px 14px;
         background: transparent;
@@ -189,6 +204,24 @@
         container.style.display = 'flex';
         container.style.flexDirection = 'column';
         container.appendChild(wrap);
+
+        // Återanvänd-knapp för tidigare frågor (endast för användarens meddelanden)
+        if (role === 'user') {
+          const reuseBtn = document.createElement('button');
+          reuseBtn.type = 'button';
+          reuseBtn.className = 'icon-btn';
+          reuseBtn.title = 'Kopiera till textrutan';
+          reuseBtn.setAttribute('aria-label', 'Kopiera till textrutan');
+          reuseBtn.textContent = '⤵︎';
+          reuseBtn.style.marginTop = '6px';
+          reuseBtn.style.alignSelf = 'flex-end';
+          reuseBtn.addEventListener('click', () => {
+            elInput.value = content;
+            elInput.focus();
+            try { elInput.selectionStart = elInput.selectionEnd = elInput.value.length; } catch {}
+          });
+          container.appendChild(reuseBtn);
+        }
 
         if (meta.sql) {
           const sql = document.createElement('pre');
@@ -305,4 +338,3 @@
     </script>
   </body>
   </html>
-
