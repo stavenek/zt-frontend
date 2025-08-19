@@ -291,6 +291,7 @@
 
         setBusy(true, 'Skickar fråga…');
         try {
+          const startedAt = performance.now();
           // Minimal, generisk payload. Anpassa nycklar vid behov.
           const payload = {
             query: question,
@@ -316,8 +317,10 @@
 
           const answer = pickResponseText(data);
           const sql = typeof data.sql === 'string' ? data.sql : null;
+          const tookSec = (performance.now() - startedAt) / 1000;
+          const tookLabel = `${tookSec.toFixed(1)} sek`;
           history.push({ role: 'assistant', content: answer });
-          appendMessage('assistant', answer, { sql });
+          appendMessage('assistant', answer, { sql, small: tookLabel });
           setBusy(false, '');
         } catch (err) {
           const msg = err.name === 'AbortError' ? 'Timeout – servern svarade inte i tid.' : (err.message || 'Okänt fel.');
