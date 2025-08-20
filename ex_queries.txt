@@ -7,3 +7,5 @@ Lista genomsnittligt antal köp per timme baserat på augustis data?
 Hur mycket omsatte kategorin hamburgare per månad?
 
 Hur många besökare har det kommit varje år?
+
+lista 10 senaste transaktionerna över 200 kr
