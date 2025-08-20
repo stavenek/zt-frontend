@@ -156,6 +156,27 @@
         cursor: pointer;
       }
       .mini-btn:hover { color: var(--text); border-color: #3a4a78; }
+      .examples {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px 14px;
+        flex-wrap: wrap;
+        overflow: visible;
+      }
+      .example-pill {
+        border: 1px solid #2a3553;
+        background: var(--panel-2);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        max-width: 50ch;
+        cursor: pointer;
+        user-select: none;
+      }
+      .example-pill:hover { border-color: #3a4a78; }
     </style>
   </head>
   <body>
@@ -183,6 +204,8 @@
       </div>
     </div>
 
+    <div id="examples" class="examples" aria-label="Exempel-frågor"></div>
+
     <script>
       // Konfiguration
       const HARDCODED_ENDPOINT = 'https://djrpqfxo1h.execute-api.eu-north-1.amazonaws.com/dev/ztalk';
@@ -197,6 +220,7 @@
       const elInput = document.getElementById('input');
       const elSend = document.getElementById('send');
       const elClear = document.getElementById('clear');
+      const elExamples = document.getElementById('examples');
 
       // Init-UI
       const TOKEN_KEY = 'zt_token';
@@ -208,6 +232,34 @@
 
       // Enkel minnes-historik
       const history = [];
+
+      // Ladda exempel-frågor från ex_queries.txt
+      async function loadExampleQueries() {
+        try {
+          const res = await fetch('ex_queries.txt');
+          if (!res.ok) return;
+          const txt = await res.text();
+          const lines = txt.split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(l => l && !l.startsWith('#'));
+          if (!lines.length) return;
+          elExamples.innerHTML = '';
+          for (const q of lines) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'example-pill';
+            pill.textContent = q;
+            pill.addEventListener('click', () => {
+              elInput.value = q;
+              elInput.focus();
+              try { elInput.selectionStart = elInput.selectionEnd = elInput.value.length; } catch {}
+            });
+            elExamples.appendChild(pill);
+          }
+        } catch (e) {
+          // Tyst misslyckande om filen inte finns eller inte kan läsas
+        }
+      }
 
       function appendMessage(role, content, meta = {}) {
         const wrap = document.createElement('div');
@@ -379,6 +431,9 @@
         elHistory.innerHTML = '';
         elStatus.textContent = '';
       });
+
+      // Initiera exempel vid sidladdning
+      loadExampleQueries();
 
       // Litet exempel på hur ett svar kan se ut
       // Du kan testa UI:t utan att ringa API genom att klistra in nedan:
